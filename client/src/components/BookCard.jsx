@@ -1,7 +1,18 @@
 import { Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookCard({ book }) {
+  const { addBook, removeBook, isInReadingList } = useReadingList();
   const isAvailable = (book.availableCopies ?? 0) > 0;
+  const saved = isInReadingList(book.id);
+
+  const handleToggleReadingList = () => {
+    if (saved) {
+      removeBook(book.id);
+    } else {
+      addBook(book);
+    }
+  };
 
   return (
     <article className="group bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-indigo-300 transition flex flex-col justify-between">
@@ -30,13 +41,26 @@ export default function BookCard({ book }) {
         <p className="mt-3 text-xs text-slate-400 font-mono">ISBN: {book.isbn}</p>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
         <Link
           to={`/books/${book.id}`}
           className="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1"
         >
           View Details <span aria-hidden="true">&rarr;</span>
         </Link>
+
+        <button
+          type="button"
+          onClick={handleToggleReadingList}
+          aria-pressed={saved}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            saved
+              ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+              : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+          }`}
+        >
+          {saved ? 'Saved in Reading List' : 'Add to Reading List'}
+        </button>
       </div>
     </article>
   );

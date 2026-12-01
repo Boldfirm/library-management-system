@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { addBook, removeBook, isInReadingList } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -68,6 +70,15 @@ export default function BookDetail() {
   }
 
   const isAvailable = (book.availableCopies ?? 0) > 0;
+  const saved = isInReadingList(book.id);
+
+  const handleToggleReadingList = () => {
+    if (saved) {
+      removeBook(book.id);
+    } else {
+      addBook(book);
+    }
+  };
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -96,8 +107,25 @@ export default function BookDetail() {
           </span>
         </div>
 
-        <h1 className="mt-4 text-3xl font-extrabold text-slate-900">{book.title}</h1>
-        <p className="mt-1 text-lg text-slate-600 font-medium">by {book.author}</p>
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold text-slate-900">{book.title}</h1>
+            <p className="mt-1 text-lg text-slate-600 font-medium">by {book.author}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleReadingList}
+            aria-pressed={saved}
+            className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
+              saved
+                ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
+            }`}
+          >
+            {saved ? 'Saved in Reading List' : 'Add to Reading List'}
+          </button>
+        </div>
 
         <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-slate-100 py-5 text-sm">
           <div>
