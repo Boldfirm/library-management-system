@@ -3,8 +3,33 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+const DEFAULT_SPACES = [
+  {
+    name: 'Quiet Study Pod A',
+    capacity: 2,
+    description: 'Floor 2 • Silent zone with power outlets and desk lamp',
+  },
+  {
+    name: 'Collaborative Room B',
+    capacity: 6,
+    description: 'Floor 3 • Whiteboard, 55" display, HDMI & USB-C',
+  },
+  {
+    name: 'Media & Research Booth C',
+    capacity: 4,
+    description: 'Floor 2 • Dual monitors, acoustic panels, audio rig',
+  },
+  {
+    name: 'Reading Hall Table 1',
+    capacity: 4,
+    description: 'Floor 1 • Natural light with archival reference access',
+  },
+];
+
 async function main() {
   console.log('Clearing existing data...');
+  await prisma.booking.deleteMany();
+  await prisma.borrowRequest.deleteMany();
   await prisma.review.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
@@ -31,7 +56,7 @@ async function main() {
   const librarianPassword = await bcrypt.hash('Librarian123!', 10);
   const patronPassword = await bcrypt.hash('Patron123!', 10);
 
-  const librarian = await prisma.user.create({
+  await prisma.user.create({
     data: {
       name: 'Ada Lovelace',
       email: 'ada.librarian@example.com',
@@ -85,7 +110,13 @@ async function main() {
     });
   }
 
-  console.log('Seeded 4 genres, 16 books, users with hashed passwords & roles, and sample review!');
+  const spaceCount = await prisma.space.count();
+  if (spaceCount === 0) {
+    console.log('Seeding default Spaces...');
+    await prisma.space.createMany({ data: DEFAULT_SPACES });
+  }
+
+  console.log('Seeded genres, books, users, sample review, and default spaces!');
 }
 
 main()

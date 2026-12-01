@@ -54,6 +54,12 @@ export default function Navbar() {
             Space Booking
           </NavLink>
 
+          {isAuthenticated && (user?.role === 'LIBRARIAN' || user?.role === 'ADMIN') && (
+            <NavLink to="/admin" className={navLinkClass}>
+              Admin
+            </NavLink>
+          )}
+
           <div className="h-5 w-px bg-indigo-800 hidden sm:block mx-1" aria-hidden="true" />
 
           {isAuthenticated ? (

@@ -24,6 +24,22 @@ export default defineConfig({
         target: BACKEND_TARGET,
         changeOrigin: true,
       },
+      '/borrow-requests': {
+        target: BACKEND_TARGET,
+        changeOrigin: true,
+      },
+      '/bookings': {
+        target: BACKEND_TARGET,
+        changeOrigin: true,
+      },
+      '/spaces': {
+        target: BACKEND_TARGET,
+        changeOrigin: true,
+      },
+      '/admin': {
+        target: BACKEND_TARGET,
+        changeOrigin: true,
+      },
       '/api': {
         target: BACKEND_TARGET,
         changeOrigin: true,
