@@ -29,7 +29,7 @@ export default function BookGrid({ genreId, search, sortBy = 'title' }) {
     setLoading(true);
     setError('');
 
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    const apiUrl = import.meta.env.VITE_API_URL || '';
     const params = { limit: 50 };
     if (genreId) params.genreId = genreId;
     if (search) params.search = search;

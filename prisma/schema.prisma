@@ -60,13 +60,15 @@ model User {
 
 model Review {
   id        Int      @id @default(autoincrement())
-  rating    Int      @default(5)
-  comment   String?
-  createdAt DateTime @default(now())
-  bookId    Int
-  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId    Int
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, bookId])
 }
 
 model BorrowRequest {

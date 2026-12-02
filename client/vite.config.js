@@ -40,6 +40,10 @@ export default defineConfig({
         target: BACKEND_TARGET,
         changeOrigin: true,
       },
+      '/reviews': {
+        target: BACKEND_TARGET,
+        changeOrigin: true,
+      },
       '/api': {
         target: BACKEND_TARGET,
         changeOrigin: true,

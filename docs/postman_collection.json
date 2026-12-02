@@ -1,55 +1,64 @@
 {
   "info": {
-    "name": "Library Management System API - Week 2",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Complete CRUD endpoints for Genres and Books, JWT Authentication, and RBAC endpoints."
+    "name": "Sovereign Library Management System API",
+    "description": "Complete Week 1-6 Capstone Postman Collection covering Auth, Books, Genres, Book Reviews & Ratings, Borrow Requests, Spaces, Bookings, and Admin endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "token", "value": "" }
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000" },
+    { "key": "token", "value": "" },
+    { "key": "bookId", "value": "1" },
+    { "key": "spaceId", "value": "1" },
+    { "key": "borrowRequestId", "value": "1" },
+    { "key": "bookingId", "value": "1" },
+    { "key": "reviewId", "value": "1" }
   ],
   "item": [
     {
       "name": "Auth",
       "item": [
         {
-          "name": "Register User",
+          "name": "Register Patron",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Jane Librarian\",\n  \"email\": \"jane.librarian@example.com\",\n  \"password\": \"Librarian123!\",\n  \"role\": \"LIBRARIAN\"\n}"
-            }
+              "raw": "{\n  \"name\": \"Grace Hopper\",\n  \"email\": \"grace@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"PATRON\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
           }
         },
         {
-          "name": "Login User",
+          "name": "Login (Patron or Librarian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('token', json.access_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"ada.librarian@example.com\",\n  \"password\": \"Librarian123!\"\n}"
-            }
+            },
+            "url": "{{baseUrl}}/auth/login"
           }
         },
         {
-          "name": "Get Auth Profile",
+          "name": "Get Authenticated Profile",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/auth/profile"
-          }
-        },
-        {
-          "name": "Get Users Profile",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/users/profile"
           }
         }
       ]
@@ -58,49 +67,25 @@
       "name": "Genres",
       "item": [
         {
-          "name": "Get All Genres",
-          "request": { "method": "GET", "url": "{{baseUrl}}/genres" }
+          "name": "List Genres",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/genres"
+          }
         },
         {
-          "name": "Get Genre by ID",
-          "request": { "method": "GET", "url": "{{baseUrl}}/genres/1" }
-        },
-        {
-          "name": "Create Genre (LIBRARIAN)",
+          "name": "Create Genre (Librarian)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
-            "url": "{{baseUrl}}/genres",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Biography\",\n  \"slug\": \"biography\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Update Genre (LIBRARIAN)",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": "{{baseUrl}}/genres/1",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Sci-Fi & Cyberpunk\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Delete Genre (LIBRARIAN)",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/genres/1"
+              "raw": "{\n  \"name\": \"History\",\n  \"slug\": \"history\"\n}"
+            },
+            "url": "{{baseUrl}}/genres"
           }
         }
       ]
@@ -109,52 +94,197 @@
       "name": "Books",
       "item": [
         {
-          "name": "Get All Books (Filter, Search & Paginate)",
+          "name": "List Books (Search, Filter, Pagination)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/books?genreId=1&search=Dune&page=1&limit=10"
+            "url": "{{baseUrl}}/books?page=1&limit=10"
           }
         },
         {
-          "name": "Get Book by ID",
-          "request": { "method": "GET", "url": "{{baseUrl}}/books/1" }
+          "name": "Get Book Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/{{bookId}}"
+          }
         },
         {
-          "name": "Create Book (LIBRARIAN)",
+          "name": "Create Book (Librarian)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
-            "url": "{{baseUrl}}/books",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Hyperion\",\n  \"author\": \"Dan Simmons\",\n  \"isbn\": \"9780553283686\",\n  \"totalCopies\": 4,\n  \"genreId\": 1\n}"
-            }
+              "raw": "{\n  \"title\": \"Hyperion\",\n  \"author\": \"Dan Simmons\",\n  \"isbn\": \"9780553283686\",\n  \"totalCopies\": 4,\n  \"availableCopies\": 4,\n  \"genreId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/books"
           }
         },
         {
-          "name": "Update Book (LIBRARIAN)",
+          "name": "Update Book (Librarian)",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
-            "url": "{{baseUrl}}/books/1",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"totalCopies\": 6\n}"
-            }
+              "raw": "{\n  \"availableCopies\": 3\n}"
+            },
+            "url": "{{baseUrl}}/books/{{bookId}}"
           }
         },
         {
-          "name": "Delete Book (LIBRARIAN)",
+          "name": "Delete Book (Librarian)",
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/books/1"
+            "url": "{{baseUrl}}/books/{{bookId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Get Book Reviews & Average Rating",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/{{bookId}}/reviews"
+          }
+        },
+        {
+          "name": "Create or Update Book Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"An unforgettable sci-fi classic with rich world-building.\"\n}"
+            },
+            "url": "{{baseUrl}}/books/{{bookId}}/reviews"
+          }
+        },
+        {
+          "name": "Delete Review (Owner or Librarian)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/reviews/{{reviewId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrow Requests",
+      "item": [
+        {
+          "name": "Submit Borrow Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/borrow-requests"
+          }
+        },
+        {
+          "name": "Get My Borrow Requests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/borrow-requests/my"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Spaces & Bookings",
+      "item": [
+        {
+          "name": "List Study Spaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/spaces"
+          }
+        },
+        {
+          "name": "Create Space Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": 1,\n  \"date\": \"2026-12-20\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"12:00\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/my"
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (Librarian / Admin)",
+      "item": [
+        {
+          "name": "List All Borrow Requests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/borrow-requests"
+          }
+        },
+        {
+          "name": "Update Borrow Request Status & Calculate Fine",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RETURNED\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/borrow-requests/{{borrowRequestId}}"
+          }
+        },
+        {
+          "name": "List All Space Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/bookings"
           }
         }
       ]

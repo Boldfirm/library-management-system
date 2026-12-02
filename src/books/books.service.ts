@@ -3,6 +3,19 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
 
+function computeRatingStats(reviews: Array<{ rating: number }> = []) {
+  const totalReviews = reviews.length;
+  const averageRating =
+    totalReviews > 0
+      ? Number(
+          (
+            reviews.reduce((sum, item) => sum + item.rating, 0) / totalReviews
+          ).toFixed(1),
+        )
+      : 0;
+  return { averageRating, totalReviews };
+}
+
 @Injectable()
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
@@ -47,16 +60,24 @@ export class BooksService {
         : {}),
     };
 
-    const [data, total] = await Promise.all([
+    const [books, total] = await Promise.all([
       this.prisma.book.findMany({
         where,
         skip,
         take,
-        include: { genre: true },
+        include: {
+          genre: true,
+          reviews: { select: { rating: true } },
+        },
         orderBy: { id: 'asc' },
       }),
       this.prisma.book.count({ where }),
     ]);
+
+    const data = books.map(({ reviews, ...book }) => ({
+      ...book,
+      ...computeRatingStats(reviews),
+    }));
 
     return {
       data,
@@ -72,12 +93,28 @@ export class BooksService {
   async findOne(id: number) {
     const book = await this.prisma.book.findUnique({
       where: { id },
-      include: { genre: true, reviews: true },
+      include: {
+        genre: true,
+        reviews: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     });
     if (!book) {
       throw new NotFoundException(`Book with ID ${id} not found`);
     }
-    return book;
+    return {
+      ...book,
+      ...computeRatingStats(book.reviews),
+    };
   }
 
   async update(id: number, updateBookDto: UpdateBookDto) {
