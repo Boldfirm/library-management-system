@@ -2,6 +2,11 @@
 
 This guide walks through deploying the **Sovereign Library Management System** backend (NestJS + Prisma + Neon PostgreSQL) to **Render** or **Railway**, and the frontend (React + Vite + Tailwind CSS v4) to **Vercel** or **Netlify**.
 
+## Live Production URLs
+
+- **Frontend (Vercel):** https://library-management-system-eosin-nine.vercel.app
+- **Backend API (Render):** https://library-management-system-api-q0km.onrender.com
+
 ---
 
 ## 1. Database Preparation (Neon PostgreSQL)
@@ -21,27 +26,27 @@ This guide walks through deploying the **Sovereign Library Management System** b
    - **Runtime:** Node
    - **Build Command:**
      ```bash
-     npm install && npx prisma generate && nest build
+     npm install --include=dev && npx prisma generate && npm run build
      ```
    - **Start Command:**
      ```bash
      npx prisma migrate deploy && node dist/main.js
      ```
-3. Add the required **Environment Variables**:
-   | Variable | Example Value | Notes |
+3. Add the required **Environment Variables** on Render:
+   | Variable | Value | Notes |
    | --- | --- | --- |
-   | `DATABASE_URL` | `postgresql://user:pass@host/neondb?sslmode=require` | Neon Postgres connection string |
+   | `DATABASE_URL` | `postgresql://user:pass@host/neondb?sslmode=require` | Neon PostgreSQL pooled connection string |
    | `JWT_SECRET` | `<strong-random-64-char-secret>` | Used to sign and verify Bearer JWTs |
    | `PORT` | `3000` | Render overrides `PORT` automatically |
-   | `FRONTEND_URL` | `https://your-app.vercel.app` | Comma-separated allowed CORS origins |
-4. Deploy and verify `GET https://<your-backend>.onrender.com/spaces` returns the 4 seeded study spaces.
+   | `FRONTEND_URL` | `https://library-management-system-eosin-nine.vercel.app` | Allowed CORS origin(s) (comma-separated if multiple) |
+4. Deploy and verify `GET https://library-management-system-api-q0km.onrender.com/spaces` returns the 4 seeded study spaces.
 
 ### Option B: Railway
 1. Create a new project from the GitHub repository.
 2. Under **Settings → Build**, set:
-   - **Build Command:** `npm install && npx prisma generate && nest build`
+   - **Build Command:** `npm install --include=dev && npx prisma generate && npm run build`
    - **Start Command:** `npx prisma migrate deploy && node dist/main.js`
-3. Configure `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_URL` under **Variables**.
+3. Configure `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_URL=https://library-management-system-eosin-nine.vercel.app` under **Variables**.
 4. Generate a public domain under **Settings → Networking**.
 
 ---
@@ -55,8 +60,8 @@ This guide walks through deploying the **Sovereign Library Management System** b
    - **Framework Preset:** Vite
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. Add Environment Variable:
-   - `VITE_API_URL` = `https://<your-backend-api-url>` (no trailing slash)
+4. Add Environment Variable on Vercel:
+   - `VITE_API_URL` = `https://library-management-system-api-q0km.onrender.com` (no trailing slash)
 5. SPA routing is already configured in `client/vercel.json`:
    ```json
    {
@@ -68,7 +73,7 @@ This guide walks through deploying the **Sovereign Library Management System** b
 ### Option B: Netlify
 1. Connect the repository in [Netlify](https://www.netlify.com).
 2. Set **Base directory** to `client`, **Build command** to `npm run build`, and **Publish directory** to `dist`.
-3. Add `VITE_API_URL` = `https://<your-backend-api-url>` under **Site configuration → Environment variables**.
+3. Add `VITE_API_URL=https://library-management-system-api-q0km.onrender.com` under **Site configuration → Environment variables**.
 4. SPA fallback routing is preconfigured via `client/public/_redirects`:
    ```text
    /* /index.html 200
@@ -89,7 +94,11 @@ app.enableCors({
 });
 ```
 
-After deploying your frontend, update `FRONTEND_URL` on Render/Railway to your exact deployed origin (e.g. `https://library-portal.vercel.app`) and redeploy the backend so browser preflight requests succeed.
+On Render, set:
+```text
+FRONTEND_URL=https://library-management-system-eosin-nine.vercel.app
+```
+and redeploy the backend so browser preflight requests from Vercel succeed cleanly.
 
 ---
 

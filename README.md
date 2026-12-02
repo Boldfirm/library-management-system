@@ -6,10 +6,8 @@ A full-stack Library Management System built with **NestJS**, **Prisma ORM**, **
 
 ## Live Deployment & Screenshots
 
-> Update these placeholders once your cloud deployments are live.
-
-- **Frontend URL:** `https://<your-frontend-app>.vercel.app`
-- **Backend API URL:** `https://<your-backend-api>.onrender.com`
+- **Frontend (Vercel):** https://library-management-system-eosin-nine.vercel.app
+- **Backend API (Render):** https://library-management-system-api-q0km.onrender.com
 
 ### Screenshots
 
